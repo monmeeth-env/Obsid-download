@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="icon-256.png" width="112" alt="Winland icon">
+  <img src="icon-256.png" width="112" alt="Obsid icon">
 </p>
 
-<h1 align="center">Winland</h1>
+<h1 align="center">Obsid</h1>
 
 <p align="center">A floating island for Windows — music controls, a focus timer, quick notes and all your AI chats, one hover away.</p>
 
@@ -15,7 +15,7 @@
 <p align="center"><b><a href="../../releases/latest">⬇ Download the latest version</a></b></p>
 
 <p align="center">
-  <img src="media/demo.gif" width="600" alt="Winland demo: hover the island for music, focus timer, notes, AI chats">
+  <img src="media/demo.gif" width="600" alt="Obsid demo: hover the island for music, focus timer, notes, AI chats">
 </p>
 
 ---
@@ -23,13 +23,13 @@
 ## Install
 
 1. Download **`Winland-win-Setup.exe`** from the [latest release](../../releases/latest).
-2. Double-click it. Winland installs for your user account (no admin rights needed) and starts right away.
+2. Double-click it. Obsid installs for your user account (no admin rights needed) and starts right away.
 3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**.
-   Winland isn't code-signed yet, so Windows shows this for new apps.
+   Obsid isn't code-signed yet, so Windows shows this for new apps.
 
 Requires Windows 10 (version 2004 or newer) or Windows 11, 64-bit.
 
-To uninstall: **Settings → Apps → Winland → Uninstall**.
+To uninstall: **Settings → Apps → Obsid → Uninstall**.
 
 ## What it does
 
@@ -64,4 +64,4 @@ Messages are sent to Anthropic only if you use the built-in Claude chat with you
 
 ---
 
-© 2026 monmeeth-env. All rights reserved. Winland is free to download and use; the source code is not public.
+© 2026 monmeeth-env. All rights reserved. Obsid is free to download and use; the source code is not public.
