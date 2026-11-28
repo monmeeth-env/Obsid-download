@@ -100,6 +100,9 @@
   .lead { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .fine { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .fine a:hover { color: var(--text); }
+  .final .fine a:hover { color: #fff; }
   .demo { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); background: linear-gradient(135deg, #c7d2fe, #f5d0fe); aspect-ratio: 600 / 560; }
   .demo video, .demo img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -170,7 +173,7 @@
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="icon-256.png" alt="">Obsid</a>
-    <a class="btn btn-primary btn-small js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">Download</a>
+    <a class="btn btn-primary btn-small" href="https://apps.microsoft.com/detail/9MTVLTFGBJVZ">Get Obsid</a>
   </div>
 </header>
 
@@ -182,13 +185,16 @@
         <h1>Your PC, with a <span>floating island</span>.</h1>
         <p class="lead">Obsid sits at the top of your screen and opens on hover: control your music, start a focus session, jot a note or jump to any AI chat, without leaving what you're doing.</p>
         <div class="cta-row">
-          <a class="btn btn-primary js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
-            Download for Windows
+          <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9MTVLTFGBJVZ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10 11h1.6v1.6H10zm2.4 0H14v1.6h-1.6zM10 13.4h1.6V15H10zm2.4 0H14V15h-1.6z" fill="currentColor" stroke="none"/></svg>
+            Get it from Microsoft Store
           </a>
-          <a class="btn btn-ghost" href="#features">See what it does</a>
+          <a class="btn btn-ghost js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
+            Download installer
+          </a>
         </div>
-        <p class="fine">Free · No account · Installs in seconds, no admin rights · 64-bit</p>
+        <p class="fine">Free · No account · Installs in seconds · <a href="#features">See what it does</a></p>
       </div>
       <div class="demo">
         <video autoplay muted loop playsinline preload="auto" poster="media/2-music.png" aria-label="Obsid demo: music, focus timer, notes and AI chats">
@@ -289,15 +295,15 @@
       <div class="faq">
         <details>
           <summary>Is Obsid free?</summary>
-          <p>Yes. Download it and use every feature for free.</p>
+          <p>Yes. Music, focus timer, notes and AI chats are free. <strong>Obsid Pro</strong> is an optional one-time purchase in the Microsoft Store that adds touchpad gestures (four-finger volume, edge brightness) and keyboard sounds.</p>
         </details>
         <details>
           <summary>Which versions of Windows does it work on?</summary>
           <p>Windows 11, and Windows 10 version 2004 or newer, 64-bit.</p>
         </details>
         <details>
-          <summary>Why does Windows show a warning when I open the installer?</summary>
-          <p>Windows SmartScreen warns about apps that aren't code-signed yet, which is common for new independent apps. Click "More info" and then "Run anyway". The installer has passed Microsoft's own malware scan for the Windows Package Manager.</p>
+          <summary>Should I use the Microsoft Store or the installer?</summary>
+          <p>The Microsoft Store is easiest: it installs and updates Obsid for you, and it's where Obsid Pro is sold. The installer from GitHub works too, but Windows SmartScreen may warn about it because it isn't code-signed yet. If so, click "More info" and then "Run anyway".</p>
         </details>
         <details>
           <summary>Does the built-in AI chat cost anything?</summary>
@@ -316,11 +322,11 @@
       <div class="card">
         <h2>Give your desktop an island</h2>
         <p>Free for Windows 10 and 11. Installs in seconds.</p>
-        <a class="btn btn-primary js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
-          Download for Windows
+        <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9MTVLTFGBJVZ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10 11h1.6v1.6H10zm2.4 0H14v1.6h-1.6zM10 13.4h1.6V15H10zm2.4 0H14V15h-1.6z" fill="currentColor" stroke="none"/></svg>
+          Get it from Microsoft Store
         </a>
-        <p class="fine">Works on Windows 10 (2004+) and Windows 11, 64-bit</p>
+        <p class="fine">Works on Windows 10 (2004+) and Windows 11, 64-bit · or <a class="js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">download the installer</a></p>
       </div>
     </div>
   </section>
