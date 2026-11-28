@@ -7,8 +7,8 @@
 <p align="center">A floating island for Windows — music controls, a focus timer, quick notes and all your AI chats, one hover away.</p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/monmeeth-env/Winland-download?label=version&color=6d28d9" alt="Latest version"></a>
-  <a href="../../releases"><img src="https://img.shields.io/github/downloads/monmeeth-env/Winland-download/total?label=downloads&color=6d28d9" alt="Downloads"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/monmeeth-env/Obsid-download?label=version&color=6d28d9" alt="Latest version"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/downloads/monmeeth-env/Obsid-download/total?label=downloads&color=6d28d9" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
 </p>
 

@@ -29,4 +29,4 @@ Delete the `%APPDATA%\Winland` folder to remove all of it. In the Microsoft Stor
 
 ## Questions
 
-Email winland.app@gmail.com, or open an issue at https://github.com/monmeeth-env/Winland-download/issues.
+Email winland.app@gmail.com, or open an issue at https://github.com/monmeeth-env/Obsid-download/issues.
