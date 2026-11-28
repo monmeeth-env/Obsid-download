@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obsid – A floating island for Windows</title>
+<meta name="description" content="Obsid adds a floating island to the top of your Windows screen: music controls, a focus timer, quick notes and all your AI chats, one hover away. Free for Windows 10 and 11.">
+<link rel="icon" type="image/png" href="icon-256.png">
+<link rel="canonical" href="https://monmeeth-env.github.io/Obsid-download/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Obsid – A floating island for Windows">
+<meta property="og:description" content="Music, focus timer, quick notes and your AI chats, one hover away. Free for Windows 10 and 11.">
+<meta property="og:url" content="https://monmeeth-env.github.io/Obsid-download/">
+<meta property="og:image" content="https://monmeeth-env.github.io/Obsid-download/media/2-music.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #faf8ff;
+    --bg-soft: #f1ecff;
+    --surface: #ffffff;
+    --text: #17132b;
+    --muted: #5d5878;
+    --line: #e4def5;
+    --accent: #6d28d9;
+    --accent-hover: #5b21b6;
+    --accent-ink: #ffffff;
+    --accent-soft: #ede5ff;
+    --shadow: 0 1px 2px rgba(23, 19, 43, .06), 0 12px 32px -12px rgba(76, 29, 149, .25);
+    --radius: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e0b1a;
+      --bg-soft: #161127;
+      --surface: #1a1530;
+      --text: #f3f0ff;
+      --muted: #a9a3c4;
+      --line: #2b2446;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --accent-ink: #ffffff;
+      --accent-soft: #261c45;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -16px rgba(0, 0, 0, .7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e0b1a; --bg-soft: #161127; --surface: #1a1530; --text: #f3f0ff; --muted: #a9a3c4;
+    --line: #2b2446; --accent: #8b5cf6; --accent-hover: #a78bfa; --accent-ink: #ffffff; --accent-soft: #261c45;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -16px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { max-width: 100%; display: block; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--text); text-decoration: none; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 26px; border-radius: 999px; font: inherit; font-weight: 700;
+    text-decoration: none; border: 0; cursor: pointer; transition: background .15s, transform .15s;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-small { padding: 9px 18px; font-size: 15px; }
+  .btn-ghost { color: var(--text); background: transparent; border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--bg-soft); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* hero */
+  .hero { padding: 56px 0 72px; background: radial-gradient(1100px 500px at 70% -10%, var(--accent-soft), transparent 70%); }
+  .hero .wrap { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.05fr 1fr; } .hero { padding: 88px 0 96px; } }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600; }
+  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 800; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 30px; max-width: 34em; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fine { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .demo { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); background: linear-gradient(135deg, #c7d2fe, #f5d0fe); aspect-ratio: 600 / 560; }
+  .demo video, .demo img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* sections */
+  section { padding: 80px 0; }
+  .section-head { max-width: 640px; margin: 0 auto 48px; text-align: center; }
+  h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 12px; font-weight: 800; }
+  .section-head p { color: var(--muted); margin: 0; font-size: 18px; }
+
+  .features { display: grid; gap: 24px; }
+  @media (min-width: 820px) { .features { grid-template-columns: 1fr 1fr; } }
+  .feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .feature h3 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .feature p { margin: 6px 0 0; color: var(--muted); }
+  .shot { border-radius: 14px; overflow: hidden; margin-top: auto; }
+  .shot img { width: 100%; height: auto; }
+
+  .band { background: var(--bg-soft); }
+  .steps { display: grid; gap: 20px; counter-reset: step; }
+  @media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; margin-bottom: 14px; }
+  .step h3 { margin: 0 0 6px; font-size: 19px; }
+  .step p { margin: 0; color: var(--muted); font-size: 16px; }
+  kbd { font: inherit; font-weight: 700; color: var(--text); }
+
+  .trust { display: grid; gap: 20px; }
+  @media (min-width: 820px) { .trust { grid-template-columns: repeat(3, 1fr); } }
+  .trust div { padding: 4px 0; }
+  .trust h3 { margin: 0 0 6px; font-size: 19px; }
+  .trust p { margin: 0; color: var(--muted); font-size: 16px; }
+  .trust svg { width: 28px; height: 28px; color: var(--accent); margin-bottom: 10px; }
+
+  .faq { max-width: 760px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  summary { cursor: pointer; font-weight: 700; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--accent); font-size: 24px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  .final { text-align: center; }
+  .final .card { background: linear-gradient(135deg, #4c1d95, #7c3aed 60%, #c026d3); color: #fff; border-radius: 28px; padding: 56px 24px; }
+  .final h2 { color: #fff; }
+  .final p { color: rgba(255,255,255,.85); margin: 0 0 28px; font-size: 18px; }
+  .final .btn-primary { background: #fff; color: #4c1d95; box-shadow: none; }
+  .final .btn-primary:hover { background: #f3eeff; }
+  .final .fine { color: rgba(255,255,255,.75); }
+
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+  footer a { color: var(--muted); }
+
+  /* after-download help */
+  .toast {
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 20; max-width: 440px; margin-left: auto;
+    background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 20px 22px; transform: translateY(140%); transition: transform .3s ease;
+  }
+  .toast.show { transform: none; }
+  .toast h4 { margin: 0 0 8px; font-size: 17px; }
+  .toast ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .toast button { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon-256.png" alt="">Obsid</a>
+    <a class="btn btn-primary btn-small js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">Download</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="pill">Free for Windows 10 &amp; 11</span>
+        <h1>Your PC, with a <span>floating island</span>.</h1>
+        <p class="lead">Obsid sits at the top of your screen and opens on hover: control your music, start a focus session, jot a note or jump to any AI chat, without leaving what you're doing.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="#features">See what it does</a>
+        </div>
+        <p class="fine">Free · No account · Installs in seconds, no admin rights · 64-bit</p>
+      </div>
+      <div class="demo">
+        <video autoplay muted loop playsinline preload="auto" poster="media/2-music.png" aria-label="Obsid demo: music, focus timer, notes and AI chats">
+          <source src="media/demo.mp4" type="video/mp4">
+          <img src="media/demo.gif" alt="Obsid demo">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything you reach for, one hover away</h2>
+        <p>Obsid stays a small pill until you need it. Hover to open, click to pin, move your mouse away and it tucks itself back.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div>
+            <h3>Now playing</h3>
+            <p>Song, artist, album art and play, pause and skip. Works with Spotify, YouTube in your browser, Media Player and more.</p>
+          </div>
+          <div class="shot"><img src="media/2-music.png" alt="Obsid showing the song playing with media controls" loading="lazy" width="1120" height="472"></div>
+        </article>
+        <article class="feature">
+          <div>
+            <h3>Focus timer</h3>
+            <p>5 to 50-minute sessions with a countdown right in the pill, the exact time you'll finish, and a gentle chime when you're done.</p>
+          </div>
+          <div class="shot"><img src="media/3-timer.png" alt="Obsid focus timer with end time" loading="lazy" width="1120" height="600"></div>
+        </article>
+        <article class="feature">
+          <div>
+            <h3>Quick notes</h3>
+            <p>Type, press Enter, done. Ideas and to-dos stay saved on your PC, ready the next time you hover.</p>
+          </div>
+          <div class="shot"><img src="media/4-notes.png" alt="Obsid quick notes list" loading="lazy" width="1120" height="1008"></div>
+        </article>
+        <article class="feature">
+          <div>
+            <h3>All your AI chats</h3>
+            <p>Jump to ChatGPT, Claude, Copilot, Gemini or any AI app on your PC, or open one on the web. You can even chat with Claude right inside the island.</p>
+          </div>
+          <div class="shot"><img src="media/5-ai.png" alt="Obsid list of AI chat apps" loading="lazy" width="1120" height="1068"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Up and running in a minute</h2>
+        <p>No admin rights, no sign-up.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Download</h3>
+          <p>Click <kbd>Download for Windows</kbd> to get <kbd>Winland-win-Setup.exe</kbd>.</p>
+        </div>
+        <div class="step">
+          <h3>Open the installer</h3>
+          <p>If Windows says "Windows protected your PC", click <kbd>More info</kbd> then <kbd>Run anyway</kbd>. It shows this for new apps that aren't code-signed yet.</p>
+        </div>
+        <div class="step">
+          <h3>Hover the island</h3>
+          <p>Obsid starts right away at the top of your screen. Right-click it for settings, or to start it with Windows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="trust">
+        <div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <h3>Private by design</h3>
+          <p>No account, no analytics, no tracking. Your notes and settings never leave your PC.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+          <h3>Light and out of the way</h3>
+          <p>Hides itself during full-screen games and videos, and you can tuck it away for an hour with one click.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <h3>Easy to remove</h3>
+          <p>Changed your mind? Settings → Apps → Obsid → Uninstall, like any other app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Is Obsid free?</summary>
+          <p>Yes. Download it and use every feature for free.</p>
+        </details>
+        <details>
+          <summary>Which versions of Windows does it work on?</summary>
+          <p>Windows 11, and Windows 10 version 2004 or newer, 64-bit.</p>
+        </details>
+        <details>
+          <summary>Why does Windows show a warning when I open the installer?</summary>
+          <p>Windows SmartScreen warns about apps that aren't code-signed yet, which is common for new independent apps. Click "More info" and then "Run anyway". The installer has passed Microsoft's own malware scan for the Windows Package Manager.</p>
+        </details>
+        <details>
+          <summary>Does the built-in AI chat cost anything?</summary>
+          <p>Opening ChatGPT, Claude, Copilot or any other AI app is free and uses your own accounts. The optional chat inside the island uses your own Anthropic API key, which Anthropic bills you for directly.</p>
+        </details>
+        <details>
+          <summary>Which music apps work?</summary>
+          <p>Any app that shows up in the Windows volume flyout: Spotify, YouTube and other sites in Chrome, Edge or Firefox, Media Player, and many more.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <div class="card">
+        <h2>Give your desktop an island</h2>
+        <p>Free for Windows 10 and 11. Installs in seconds.</p>
+        <a class="btn btn-primary js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
+          Download for Windows
+        </a>
+        <p class="fine">Works on Windows 10 (2004+) and Windows 11, 64-bit</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 monmeeth-env. All rights reserved.</span>
+    <span>
+      <a href="https://github.com/monmeeth-env/Obsid-download/releases">All releases</a> ·
+      <a href="https://github.com/monmeeth-env/Obsid-download#privacy">Privacy</a> ·
+      <a href="https://github.com/monmeeth-env/Obsid-download/issues">Report a problem</a>
+    </span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <button type="button" aria-label="Close" id="toast-close">×</button>
+  <h4>Your download is starting</h4>
+  <ol>
+    <li>Open <b>Winland-win-Setup.exe</b> from your downloads.</li>
+    <li>If Windows warns you, click <b>More info → Run anyway</b>.</li>
+    <li>Look for the island at the top of your screen.</li>
+  </ol>
+</div>
+
+<script>
+  (function () {
+    var toast = document.getElementById('toast');
+    document.querySelectorAll('.js-download').forEach(function (a) {
+      a.addEventListener('click', function () { toast.classList.add('show'); });
+    });
+    document.getElementById('toast-close').addEventListener('click', function () { toast.classList.remove('show'); });
+  })();
+</script>
+</body>
+</html>
