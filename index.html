@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obsid – A floating island for Windows</title>
-<meta name="description" content="Obsid adds a floating island to the top of your Windows screen: music controls, a focus timer, quick notes and all your AI chats, one hover away. Free for Windows 10 and 11.">
+<meta name="description" content="Obsid adds a floating island to the top of your Windows screen: music controls, a focus timer, quick notes, clipboard history, quick controls and all your AI chats, one hover away. Free for Windows 10 and 11.">
 <link rel="icon" type="image/png" href="icon-256.png">
 <link rel="canonical" href="https://monmeeth-env.github.io/Obsid-download/">
 
@@ -152,6 +152,10 @@
   .feature { display: flex; flex-direction: column; gap: var(--space-4); }
   .feature h3, .step h3, .trust h3 { margin: 0 0 var(--space-2); font-size: 24px; line-height: 1.05; }
   .feature p, .step p, .trust p { margin: 0; color: var(--color-text-2); }
+  .feature h3 .tag {
+    display: inline-block; vertical-align: 4px; margin-left: var(--space-2); padding: 5px 9px; border-radius: var(--radius-full);
+    background: var(--color-primary-wash); color: var(--color-primary-deep); font: 700 12px/1 var(--font-body); letter-spacing: .04em;
+  }
   .shot { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-xs); }
   .shot img { width: 100%; height: auto; }
 
@@ -222,7 +226,7 @@
       <div>
         <span class="pill">Free for Windows 10 &amp; 11</span>
         <h1>Your PC, with a <span>floating island</span>.</h1>
-        <p class="lead">Obsid sits at the top of your screen and opens on hover: control your music, start a focus session, jot a note or jump to any AI chat, without leaving what you're doing.</p>
+        <p class="lead">Obsid sits at the top of your screen and opens on hover: control your music, start a focus session, jot a note, grab something you copied or jump to any AI chat, without leaving what you're doing.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9MTVLTFGBJVZ">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10 11h1.6v1.6H10zm2.4 0H14v1.6h-1.6zM10 13.4h1.6V15H10zm2.4 0H14V15h-1.6z" fill="currentColor" stroke="none"/></svg>
@@ -258,9 +262,9 @@
         <article class="card feature">
           <div>
             <h3>Now playing</h3>
-            <p>Song, artist, album art and play, pause and skip. Works with Spotify, YouTube in your browser, Media Player and more.</p>
+            <p>Song, artist, album art and play, pause and skip. Works with Spotify, YouTube in your browser, Media Player and more. The row along the top gets you to the timer, notes, clipboard, reminders and quick controls in one click.</p>
           </div>
-          <div class="shot"><img src="media/2-music.png" alt="Obsid showing the song playing with media controls" loading="lazy" width="1120" height="472"></div>
+          <div class="shot"><img src="media/2-music.png" alt="Obsid showing the song playing with media controls and a row of shortcuts along the top" loading="lazy" width="1120" height="540"></div>
         </article>
         <article class="card feature">
           <div>
@@ -282,6 +286,34 @@
             <p>Jump to ChatGPT, Claude, Copilot, Gemini or any AI app on your PC, or open one on the web. You can even chat with Claude right inside the island.</p>
           </div>
           <div class="shot"><img src="media/5-ai.png" alt="Obsid list of AI chat apps" loading="lazy" width="1120" height="1068"></div>
+        </article>
+        <article class="card feature">
+          <div>
+            <h3>Quick controls</h3>
+            <p>Volume and brightness sliders that stay in sync with your keyboard, plus Wi-Fi, Bluetooth, mic mute (<kbd>Ctrl+Alt+M</kbd>) and Night light, all in one place.</p>
+          </div>
+          <div class="shot"><img src="media/quick-controls.png" alt="Obsid quick controls with volume and brightness sliders and Wi-Fi, Bluetooth, mic and Night light tiles" loading="lazy" width="1120" height="680"></div>
+        </article>
+        <article class="card feature">
+          <div>
+            <h3>Clipboard history</h3>
+            <p>Text, links, pictures and files you copied recently, ready to copy again in one click. Pin the ones you use often.</p>
+          </div>
+          <div class="shot"><img src="media/clipboard.png" alt="Obsid clipboard history with text, a link, a picture and a file" loading="lazy" width="1120" height="1028"></div>
+        </article>
+        <article class="card feature">
+          <div>
+            <h3>Reminders<span class="tag">PRO</span></h3>
+            <p>Type what to remember and pick a time, like "4:30 pm" or "in 45 min", once or on repeat. When it's due, the island lets you know, and you can snooze it or mark it done right there.</p>
+          </div>
+          <div class="shot"><img src="media/reminders.png" alt="Obsid reminders with a custom time of 4:30 pm and three upcoming reminders" loading="lazy" width="1120" height="988"></div>
+        </article>
+        <article class="card feature">
+          <div>
+            <h3>Make it yours<span class="tag">PRO</span></h3>
+            <p>Pick Black, Graphite, Purple or Glass, and choose between a floating island or a notch that sits on the top edge of your screen.</p>
+          </div>
+          <div class="shot"><img src="media/appearance.png" alt="Obsid appearance settings with four colours and a choice of island or notch" loading="lazy" width="1120" height="680"></div>
         </article>
       </div>
     </div>
@@ -321,7 +353,7 @@
         <div class="card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
           <h3>Light and out of the way</h3>
-          <p>Hides itself during full-screen games and videos, and you can tuck it away for an hour with one click.</p>
+          <p>Hides itself during full-screen games and videos. Drag it wherever you like, or tuck it away for an hour with one click.</p>
         </div>
         <div class="card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -338,7 +370,7 @@
       <div class="faq">
         <details>
           <summary>Is Obsid free?</summary>
-          <p>Yes. Music, focus timer, notes and AI chats are free. <strong>Obsid Pro</strong> is an optional one-time purchase in the Microsoft Store that adds touchpad gestures (four-finger volume, edge brightness) and keyboard sounds.</p>
+          <p>Yes. Music, focus timer, notes, AI chats, quick controls and clipboard history are free. <strong>Obsid Pro</strong> is an optional one-time purchase in the Microsoft Store that adds reminders, colours and the notch shape, touchpad gestures (four-finger volume, edge brightness) and keyboard sounds.</p>
         </details>
         <details>
           <summary>Which versions of Windows does it work on?</summary>
