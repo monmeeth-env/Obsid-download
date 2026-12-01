@@ -197,18 +197,201 @@
   footer .wrap { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); justify-content: space-between; }
   footer a { color: var(--color-text); }
 
-  /* after-download help */
-  .toast {
-    position: fixed; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 20; max-width: 440px; margin-left: auto;
-    background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-xs), var(--shadow-lg);
-    padding: var(--space-5) var(--space-6); transform: translateY(140%); transition: transform .3s ease;
+  /* try it: a working copy of the island, in the browser */
+  .try-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin: 0 0 var(--space-5); }
+  .try-chips button {
+    font: 600 14px/1 var(--font-body); color: var(--color-text-2); background: var(--color-surface); border: 0; cursor: pointer;
+    padding: 9px 13px; border-radius: var(--radius-full); box-shadow: var(--shadow-xs); transition: background .15s, color .15s, box-shadow .15s;
   }
-  .toast.show { transform: none; }
-  .toast h4 { margin: 0 0 var(--space-2); font: 800 17px/1.35 var(--font-heading); }
-  .toast ol { margin: 0; padding-left: var(--space-5); color: var(--color-text-2); font-size: 15px; }
-  .toast button { position: absolute; top: var(--space-2); right: var(--space-3); background: none; border: 0; color: var(--color-muted); font-size: 24px; cursor: pointer; }
+  .try-chips button:hover { box-shadow: var(--shadow-sm); background: var(--color-primary-tint); }
+  .try-chips button[aria-pressed="true"] { background: var(--color-surface-inverse); color: var(--color-on-primary); box-shadow: none; }
+  .try-chips .tag { margin-left: 6px; padding: 3px 6px; border-radius: var(--radius-full); background: var(--color-primary-wash); color: var(--color-primary-deep); font: 700 10px/1 var(--font-body); letter-spacing: .04em; }
+  .try-stage {
+    position: relative; height: 600px; border-radius: var(--radius-3xl); overflow: hidden; isolation: isolate;
+    box-shadow: var(--shadow-xs), var(--shadow-lg); user-select: none; -webkit-user-select: none;
+  }
+  .try-wall {
+    position: absolute; inset: 0; z-index: -2; transition: filter .2s;
+    background:
+      radial-gradient(40% 35% at 18% 78%, #F9B8D9 0, transparent 70%),
+      radial-gradient(45% 40% at 85% 65%, #A9C4FF 0, transparent 70%),
+      radial-gradient(35% 30% at 60% 95%, #C7B2FF 0, transparent 70%),
+      linear-gradient(135deg, #CBD5FF, #EFD3FA);
+  }
+  .try-night { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #FF9A3C; mix-blend-mode: multiply; opacity: 0; transition: opacity .4s; }
+  .try-night.on { opacity: .28; }
+  .try-dim { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #000; opacity: 0; }
+  .try-hint { position: absolute; left: 0; right: 0; top: 78px; text-align: center; font: 700 24px/1 var(--font-hand); color: var(--color-hand); transition: opacity .2s; padding: 0 var(--space-4); }
+  .try-stage.used .try-hint { opacity: 0; }
+  .try-toast {
+    position: absolute; left: 50%; bottom: 18px; z-index: 5; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: #17132BE6; color: #fff; font: 500 14px/1.35 var(--font-body); padding: 10px 16px; border-radius: var(--radius-full);
+    transition: opacity .2s, transform .2s; width: max-content; max-width: calc(100% - 32px); text-align: center;
+  }
+  .try-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .try-back { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); }
+  .try-note { margin: var(--space-4) 0 0; font-size: 15px; line-height: 1.45; color: var(--color-muted); text-align: center; }
 
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .toast { transition: none; } }
+  .isl {
+    --isl-bg: #000; --r: 20px; --acc: #3B63F7; --dim: #FFFFFF8C; --line: #FFFFFF14; --row: #FFFFFF0F;
+    position: absolute; left: 50%; top: 14px; z-index: 2; transform: translateX(-50%);
+    background: var(--isl-bg); color: #fff; border-radius: var(--r); overflow: hidden; cursor: default;
+    font: 400 13px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0;
+    box-shadow: 0 22px 44px -22px #1E0A3CCC;
+    transition: width .34s cubic-bezier(.2,.9,.25,1.08), height .34s cubic-bezier(.2,.9,.25,1.08), border-radius .34s, background .35s, top .3s;
+  }
+  .isl.graphite { --isl-bg: #2A2A2F; }
+  .isl.purple { --isl-bg: #2B1263; }
+  .isl.glass { --isl-bg: #202030B8; backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); }
+  .isl.notch { top: 0; border-radius: 0 0 var(--r) var(--r); }
+  .isl.compact { cursor: pointer; }
+  .isl-in { position: absolute; left: 0; top: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #FFFFFF33 transparent; }
+  .isl-in.fade { animation: isl-fade .28s ease both; }
+  @keyframes isl-fade { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+  .isl button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .isl svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .isl :focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 8px; }
+  .isl .ib { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: #FFFFFFD9; transition: background .15s; }
+  .isl .ib:hover { background: #FFFFFF1F; }
+  .isl .ib.on { color: #fff; background: var(--acc); }
+  .isl .dimt { color: var(--dim); }
+
+  /* compact pill */
+  .cp { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 8px; white-space: nowrap; }
+  .cp-art { width: 24px; height: 24px; border-radius: 6px; overflow: hidden; flex: none; }
+  .cp-art svg, .art svg { width: 100%; height: 100%; display: block; stroke: none; }
+  .cp-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .cp .ico { color: #FF9F43; margin-left: 4px; }
+  .cp-btn { padding: 5px 10px !important; border-radius: 999px !important; background: #FFFFFF1F !important; font-size: 12px !important; }
+  .cp-btn:hover { background: #FFFFFF33 !important; }
+  .eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+  .eq i { width: 3px; height: 4px; border-radius: 1px; background: #4ADE80; }
+  .eq.on i { animation: eq .9s ease-in-out infinite alternate; }
+  .eq.on i:nth-child(2) { animation-delay: -.3s; } .eq.on i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+  /* music view */
+  .mv { padding: 10px 18px 12px; position: relative; }
+  .mv-tint { position: absolute; inset: 0; z-index: -1; transition: opacity .4s; }
+  .row-icons { display: flex; align-items: center; justify-content: center; gap: 2px; margin-bottom: 8px; }
+  .row-icons .sep { width: 1px; height: 16px; background: #FFFFFF26; margin: 0 5px; }
+  .mv-top { display: flex; align-items: center; gap: 14px; }
+  .art { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; flex: none; background: #FFFFFF22; }
+  .mv-top .meta { min-width: 0; display: flex; flex-direction: column; }
+  .mv-top .meta * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mv-top .src { font-size: 11px; color: var(--dim); }
+  .mv-top .ttl { font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .mv-top .who { font-size: 12px; color: var(--dim); }
+  .sl { position: relative; height: 16px; cursor: pointer; touch-action: none; }
+  .sl::before, .sl i { content: ""; position: absolute; left: 0; top: 6px; height: 4px; border-radius: 3px; }
+  .sl::before { right: 0; background: #FFFFFF33; }
+  .sl i { background: #fff; width: 0; }
+  .sl.thick { height: 22px; } .sl.thick::before, .sl.thick i { top: 7px; height: 8px; border-radius: 4px; }
+  .sl.thick i { background: #7C4DFF; }
+  .mv .seek { margin-top: 8px; }
+  .mv-times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .mv-times .r { text-align: right; }
+  .mv-vol { display: flex; align-items: center; gap: 4px; }
+  .mv-vol .ib { width: 24px; height: 24px; border-radius: 6px; color: var(--dim); }
+  .mv-vol .ib svg { width: 15px; height: 15px; }
+  .mv-vol .sl { width: 110px; }
+  @media (max-width: 420px) { .mv-vol .sl { width: 76px; } }
+  .mv-ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .mv-ctl .mid { display: flex; align-items: center; gap: 12px; }
+  .mv-ctl .big { width: 44px; height: 44px; }
+  .mv-ctl .big svg { width: 26px; height: 26px; fill: currentColor; stroke: none; }
+  .mv-ctl .mid .ib:not(.big) svg { fill: currentColor; stroke: none; }
+
+  /* panels */
+  .pv { padding: 12px 14px 14px; }
+  .isl-head { display: flex; align-items: center; gap: 8px; height: 32px; margin-bottom: 8px; }
+  .isl-head b { font-size: 14px; font-weight: 600; }
+  .isl-head .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .isl-head .sp { flex: 1; }
+  .isl-head .cnt { color: var(--dim); font-size: 12px; }
+  .pro { padding: 2px 6px; border-radius: 999px; background: #FFB020; color: #2B1800; font: 700 9.5px/1.3 system-ui, sans-serif; letter-spacing: .04em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 5px 10px !important; border-radius: 999px !important; background: #FFFFFF14 !important; font-size: 12px !important; color: #FFFFFFE0 !important; transition: background .15s; }
+  .chip:hover { background: #FFFFFF26 !important; }
+  .chip.on { background: var(--acc) !important; color: #fff !important; }
+  .chip.solid { background: #6D2BE0 !important; color: #fff !important; font-weight: 600 !important; }
+  .chip.solid:hover { background: #7E43F0 !important; }
+  .field { width: 100%; background: #FFFFFF12; color: #fff; border: 0; border-radius: 10px; padding: 9px 12px; font: inherit; resize: none; outline: none; }
+  .field::placeholder { color: #FFFFFF66; }
+  .field:focus { background: #FFFFFF1C; box-shadow: inset 0 0 0 1px #FFFFFF33; }
+  .list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .item { display: flex; align-items: center; gap: 10px; background: var(--row); border-radius: 10px; padding: 8px 6px 8px 12px; min-height: 44px; }
+  .item .tx { flex: 1; min-width: 0; }
+  .item .tx div { overflow: hidden; text-overflow: ellipsis; white-space: pre-wrap; word-break: break-word; }
+  .item .thumb { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; margin-bottom: 4px; }
+  .item .thumb svg { width: 100%; height: 100%; display: block; stroke: none; }
+  .item .tx small { display: block; color: var(--dim); font-size: 11px; }
+  .item .ib { width: 28px; height: 28px; color: var(--dim); }
+  .item .ib svg { width: 15px; height: 15px; }
+  .item .ib:hover { color: #fff; }
+  .item .ico { color: var(--dim); }
+  .item.click { cursor: pointer; }
+  .item.click:hover { background: #FFFFFF1A; }
+  .empty { color: var(--dim); text-align: center; padding: 18px 0 8px; font-size: 12px; }
+  .sec { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 10px 2px 6px; }
+
+  .tm-big { text-align: center; font: 200 54px/1.05 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .tm-sub { text-align: center; color: var(--dim); font-size: 12px; margin: 4px 0 12px; }
+  .tm-bar { height: 4px; border-radius: 3px; background: #FFFFFF26; overflow: hidden; }
+  .tm-bar i { display: block; height: 100%; width: 0; background: #FF9F43; transition: width .4s linear; }
+  .tm-ctl { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .tm-ctl .sp { flex: 1; }
+  .tm-ctl .big svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+
+  .qc-sl { display: flex; align-items: center; gap: 10px; background: var(--row); border-radius: 10px; padding: 6px 12px; margin-bottom: 6px; }
+  .qc-sl .sl { flex: 1; }
+  .qc-sl span { width: 34px; text-align: right; color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .tile { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-radius: 12px !important; background: var(--row) !important; font-size: 11.5px !important; text-align: center; padding: 6px 4px !important; transition: background .15s; }
+  .tile:hover { background: #FFFFFF1F !important; }
+  .tile.on { background: #6A2BE0 !important; }
+
+  .tg { position: relative; width: 36px; height: 20px; border-radius: 999px !important; background: #FFFFFF33 !important; flex: none; transition: background .15s; }
+  .tg::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .tg.on { background: var(--acc) !important; }
+  .tg.on::after { transform: translateX(16px); }
+  .opt { background: var(--row); border-radius: 12px; padding: 12px; margin-bottom: 6px; }
+  .opt-h { display: flex; gap: 10px; align-items: flex-start; }
+  .opt-h .tx { flex: 1; }
+  .opt-h .tx b { font-weight: 600; display: block; }
+  .opt-h .tx small { color: var(--dim); font-size: 11.5px; display: block; }
+  .opt .chips { margin: 8px 0 0 28px; }
+
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: 11.5px; color: #FFFFFFD0; }
+  .sw button { display: block; width: 100%; height: 28px; border-radius: 999px !important; box-shadow: inset 0 0 0 1px #FFFFFF22; margin-bottom: 6px; }
+  .sw button.on { box-shadow: 0 0 0 2px #8B5CF6, inset 0 0 0 1px #FFFFFF22; }
+  .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shapes button { display: block; border-radius: 12px !important; background: var(--row) !important; padding: 10px !important; font-size: 12px !important; text-align: center; }
+  .shapes button.on { box-shadow: 0 0 0 2px #8B5CF6; }
+  .shapes .scr { position: relative; height: 44px; border-radius: 6px; background: #FFFFFF26; margin-bottom: 8px; }
+  .shapes .scr i { position: absolute; left: 50%; transform: translateX(-50%); width: 46%; height: 10px; background: #000; }
+  .shapes .isl-i i { top: 8px; border-radius: 999px; }
+  .shapes .notch-i i { top: 0; border-radius: 0 0 6px 6px; }
+
+  .ai-row { display: flex; align-items: center; gap: 10px; background: var(--row); border-radius: 10px; padding: 7px 10px; margin-bottom: 5px; width: 100%; text-align: left; }
+  .ai-row:hover { background: #FFFFFF1A; }
+  .ai-row .lg { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .ai-row .tx { flex: 1; } .ai-row small { display: block; color: var(--dim); font-size: 11px; }
+  .ai-row .live { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; }
+  .webchips a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #FFFFFF14; color: #fff; font: 400 12px/1.35 inherit; text-decoration: none; }
+  .webchips a:hover { background: #FFFFFF26; }
+  .webchips a i { width: 6px; height: 6px; border-radius: 50%; }
+
+  .chat { display: flex; flex-direction: column; gap: 8px; min-height: 200px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; }
+  .msg.me { align-self: flex-end; background: #3B63F7; }
+  .msg.ai { align-self: flex-start; background: #FFFFFF14; }
+  .chat-in { display: flex; gap: 6px; margin-top: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; } .btn { transition: none; }
+    .isl, .isl-in.fade, .eq.on i { transition: none; animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -232,12 +415,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10 11h1.6v1.6H10zm2.4 0H14v1.6h-1.6zM10 13.4h1.6V15H10zm2.4 0H14V15h-1.6z" fill="currentColor" stroke="none"/></svg>
             Get it from Microsoft Store
           </a>
-          <a class="btn btn-ghost js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13L10.5 19.6v-7H3zm8.5 1.2L21 21v-8.4h-9.5zm0-15.4v7.2H21V3z"/></svg>
-            Download installer
-          </a>
         </div>
-        <p class="fine">Free · No account · Installs in seconds · <a href="#features">See what it does</a></p>
+        <p class="fine">Free · No account · Installs in seconds · <a href="#try">Try it in your browser</a></p>
       </div>
       <div class="demo-wrap">
       <span class="hand" aria-hidden="true">hover me ↓</span>
@@ -249,6 +428,36 @@
         </video>
       </div>
       </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Try it right here</h2>
+        <p>A working copy of the island, right in your browser. Hover it, click around, and try the Pro features too: they're all unlocked here.</p>
+      </div>
+      <div class="try-chips" id="try-chips" aria-label="Jump to a feature">
+        <button type="button" data-go="music">Music</button>
+        <button type="button" data-go="timer">Focus timer</button>
+        <button type="button" data-go="notes">Notes</button>
+        <button type="button" data-go="clip">Clipboard</button>
+        <button type="button" data-go="ai">AI chats</button>
+        <button type="button" data-go="quick">Quick controls</button>
+        <button type="button" data-go="remind">Reminders<span class="tag">PRO</span></button>
+        <button type="button" data-go="look">Colour &amp; shape<span class="tag">PRO</span></button>
+        <button type="button" data-go="keys">Keyboard sounds<span class="tag">PRO</span></button>
+        <button type="button" data-go="gest">Gestures<span class="tag">PRO</span></button>
+      </div>
+      <div class="try-stage" id="try-stage">
+        <div class="try-wall"></div>
+        <div class="isl compact" id="isl" tabindex="0" role="button" aria-label="Obsid island. Press Enter to open it."><div class="isl-in"></div></div>
+        <span class="try-hint" aria-hidden="true">hover the island ↑</span>
+        <div class="try-night"></div>
+        <div class="try-dim"></div>
+        <div class="try-toast" role="status" aria-live="polite"></div>
+      </div>
+      <p class="try-note">This is a preview: nothing here leaves your browser or is saved. In the app, Pro is a one-time purchase in the Microsoft Store.</p>
     </div>
   </section>
 
@@ -332,7 +541,7 @@
         </div>
         <div class="card step">
           <h3>Click Get</h3>
-          <p>The Store installs Obsid and keeps it up to date. Prefer a plain installer? Use <kbd>Download installer</kbd> instead.</p>
+          <p>The Store installs Obsid and keeps it up to date for you.</p>
         </div>
         <div class="card step">
           <h3>Hover the island</h3>
@@ -376,9 +585,9 @@
           <summary>Which versions of Windows does it work on?</summary>
           <p>Windows 11, and Windows 10 version 2004 or newer, 64-bit.</p>
         </details>
-        <details>
-          <summary>Should I use the Microsoft Store or the installer?</summary>
-          <p>The Microsoft Store is easiest: it installs and updates Obsid for you, and it's where Obsid Pro is sold. The installer from GitHub works too, but Windows SmartScreen may warn about it because it isn't code-signed yet. If so, click "More info" and then "Run anyway".</p>
+        <details id="privacy">
+          <summary>What does Obsid collect?</summary>
+          <p>Nothing. There are no accounts, no analytics and no tracking, and your notes and settings stay on your PC. Messages are sent to Anthropic only if you use the built-in Claude chat with your own API key.</p>
         </details>
         <details>
           <summary>Does the built-in AI chat cost anything?</summary>
@@ -401,7 +610,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M10 11h1.6v1.6H10zm2.4 0H14v1.6h-1.6zM10 13.4h1.6V15H10zm2.4 0H14V15h-1.6z" fill="currentColor" stroke="none"/></svg>
           Get it from Microsoft Store
         </a>
-        <p class="fine">Works on Windows 10 (2004+) and Windows 11, 64-bit · or <a class="js-download" href="https://github.com/monmeeth-env/Obsid-download/releases/latest/download/Winland-win-Setup.exe">download the installer</a></p>
+        <p class="fine">Works on Windows 10 (2004+) and Windows 11, 64-bit</p>
       </div>
     </div>
   </section>
@@ -409,32 +618,21 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 monmeeth-env. All rights reserved.</span>
+    <span>© 2026 Obsid. All rights reserved.</span>
     <span>
-      <a href="https://github.com/monmeeth-env/Obsid-download/releases">All releases</a> ·
-      <a href="https://github.com/monmeeth-env/Obsid-download#privacy">Privacy</a> ·
-      <a href="https://github.com/monmeeth-env/Obsid-download/issues">Report a problem</a>
+      <a href="#privacy" id="privacy-link">Privacy</a>
     </span>
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite">
-  <button type="button" aria-label="Close" id="toast-close">×</button>
-  <h4>Your download is starting</h4>
-  <ol>
-    <li>Open <b>Winland-win-Setup.exe</b> from your downloads.</li>
-    <li>If Windows warns you, click <b>More info → Run anyway</b>.</li>
-    <li>Look for the island at the top of your screen.</li>
-  </ol>
-</div>
-
 <script>
+  // Privacy link: open the answer it points to
   (function () {
-    var toast = document.getElementById('toast');
-    document.querySelectorAll('.js-download').forEach(function (a) {
-      a.addEventListener('click', function () { toast.classList.add('show'); });
-    });
-    document.getElementById('toast-close').addEventListener('click', function () { toast.classList.remove('show'); });
+    var p = document.getElementById('privacy');
+    function openIt() { if (location.hash === '#privacy') p.open = true; }
+    document.getElementById('privacy-link').addEventListener('click', function () { p.open = true; });
+    window.addEventListener('hashchange', openIt);
+    openIt();
   })();
 
   // Demo video: plays only while you hover it (or tap it / press Enter on touch screens and keyboards).
@@ -469,6 +667,582 @@
     demo.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
+  })();
+
+  // "Try it right here": a working copy of the island. Everything stays in this page; nothing is saved or sent.
+  (function () {
+    var stage = document.getElementById('try-stage');
+    var isl = document.getElementById('isl');
+    var inner = isl.querySelector('.isl-in');
+    var toastEl = stage.querySelector('.try-toast');
+    var chipBar = document.getElementById('try-chips');
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!canHover) stage.querySelector('.try-hint').textContent = 'tap the island ↑';
+
+    var P = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+    var I = {
+      timer: P('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M18.5 5.5l1.5 1.5"/>'),
+      note: P('<path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/>'),
+      clip: P('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h3"/>'),
+      bell: P('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+      gear: P('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+      keys: P('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10"/>'),
+      pad: P('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14h17M12 14v5"/>'),
+      chat: P('<path d="M4 18.5V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8z"/><path d="M8.5 9h7M8.5 12h4.5"/>'),
+      palette: P('<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/>'),
+      prev: P('<path d="M6 5v14"/><path d="M19 5 9 12l10 7z"/>'),
+      next: P('<path d="M18 5v14"/><path d="M5 5l10 7-10 7z"/>'),
+      play: P('<path d="M7 4.5v15l12.5-7.5z"/>'),
+      pause: P('<rect x="6" y="4.5" width="4" height="15" rx="1.3"/><rect x="14" y="4.5" width="4" height="15" rx="1.3"/>'),
+      close: P('<path d="M6 6l12 12M18 6 6 18"/>'),
+      vol: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+      mute: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+      sun: P('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'),
+      copy: P('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+      trash: P('<path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'),
+      pin: P('<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/>'),
+      pinOn: '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M9 3h6l-1 6 4 3v2H6v-2l4-3z"/><path d="M12 14v7"/></svg>',
+      doc: P('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
+      link: P('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+      image: P('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-5 4 4 3-3 4 4"/>'),
+      folder: P('<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+      wifi: P('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/>'),
+      bt: P('<path d="m7 7 10 10-5 4V3l5 4L7 17"/>'),
+      mic: P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+      micOff: P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>'),
+      moon: P('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+      hide: P('<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a12 12 0 0 1-2.6 3.4M6.6 6.6C4.4 8 3 10.2 2.5 12c1 2 4.5 6 9.5 6 1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
+      reset: P('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
+      repeat: P('<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>'),
+      send: P('<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>'),
+      newchat: P('<path d="M12 5H7a3 3 0 0 0-3 3v12l4-3h9a3 3 0 0 0 3-3v-3"/><path d="M18 3v6M15 6h6"/>'),
+      corner: P('<path d="M4 10V5a1 1 0 0 1 1-1h5"/><path d="M4 20h16V4"/>'),
+      skip: P('<path d="M4 6l8 6-8 6z"/><path d="M12 6l8 6-8 6z"/>'),
+      bulb: P('<path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.8.7-1.5 1.6-1.5 2.5h-4c0-.9-.7-1.8-1.5-2.5z"/>'),
+      home: P('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')
+    };
+
+    // sample songs; the cover art is drawn here so nothing comes from anywhere else
+    var tracks = [
+      { t: 'Midnight Drive', a: 'Neon Coast', s: 'Spotify', d: 185, c: ['#3E1A47', '#B08A3A'],
+        art: '<svg viewBox="0 0 64 64"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1460"/><stop offset="1" stop-color="#E0607A"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE06A"/><stop offset="1" stop-color="#FF6F91"/></linearGradient></defs><rect width="64" height="64" fill="url(#a1)"/><circle cx="32" cy="40" r="19" fill="url(#a2)"/><g fill="#2B1460"><rect y="40" width="64" height="2"/><rect y="45" width="64" height="2.4"/><rect y="50" width="64" height="2.8"/></g><rect y="54" width="64" height="10" fill="#1E0B40"/></svg>' },
+      { t: 'Paper Lanterns', a: 'Hollow Pines', s: 'YouTube in Edge', d: 212, c: ['#0E2C2A', '#C96A2B'],
+        art: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0F3B39"/><g fill="#FF9F43"><ellipse cx="18" cy="22" rx="8" ry="10"/><ellipse cx="44" cy="30" rx="9" ry="11"/><ellipse cx="26" cy="46" rx="7" ry="9"/></g><g stroke="#FFD08A" stroke-width="1.2"><path d="M18 4v8M44 4v15M26 20v17"/></g><g fill="#FFD9A0" opacity=".55"><ellipse cx="16" cy="20" rx="3" ry="5"/><ellipse cx="42" cy="27" rx="3" ry="6"/><ellipse cx="24" cy="44" rx="2.5" ry="4"/></g></svg>' },
+      { t: 'Low Tide', a: 'Mara Lune', s: 'Media Player', d: 167, c: ['#132849', '#3F8FB0'],
+        art: '<svg viewBox="0 0 64 64"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8DCEC"/><stop offset="1" stop-color="#2A5D8F"/></linearGradient></defs><rect width="64" height="64" fill="url(#b1)"/><circle cx="46" cy="16" r="7" fill="#FFF6D6"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M-2 36q8-6 16 0t16 0 16 0 16 0"/><path d="M-2 46q8-6 16 0t16 0 16 0 16 0" opacity=".7"/><path d="M-2 56q8-6 16 0t16 0 16 0 16 0" opacity=".45"/></g></svg>' },
+      { t: 'Glasshouse', a: 'The Quiet Hours', s: 'Spotify', d: 228, c: ['#0F2A1B', '#4F9A5A'],
+        art: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#183D27"/><g fill="#7BD389"><ellipse cx="20" cy="22" rx="12" ry="6" transform="rotate(-35 20 22)"/><ellipse cx="42" cy="38" rx="13" ry="6" transform="rotate(30 42 38)"/><ellipse cx="22" cy="48" rx="10" ry="5" transform="rotate(-20 22 48)"/></g><g fill="#C8F59A"><circle cx="46" cy="14" r="4"/><circle cx="10" cy="40" r="2.5"/></g></svg>' }
+    ];
+
+    var S = {
+      open: false, pinned: false, view: 'music', theme: 'black', shape: 'island', hidden: false,
+      tr: 0, pos: 78, playing: true, vol: 62, muted: false,
+      tm: { dur: 1500, left: 1500, run: false, done: false },
+      notes: [
+        { t: 'Call the dentist before 5 pm', at: '16:12' },
+        { t: 'Idea: weekly review every Friday afternoon', at: '11:40' },
+        { t: 'Groceries: oats, berries, coffee', at: '09:05' }
+      ],
+      clipOn: true, clipF: 'All',
+      clips: [
+        { k: 'text', v: "Thanks! I'll send the slides tonight.", ago: 'now' },
+        { k: 'link', v: 'https://apps.microsoft.com/detail/9MTVLTFGBJVZ', ago: '2m' },
+        { k: 'pic', v: 'Picture 256 × 256', ago: '9m' },
+        { k: 'file', v: 'Report Q4.pdf', ago: '26m' },
+        { k: 'text', v: 'Meeting moved to 4 pm, same room', ago: '1d', pin: true }
+      ],
+      rem: { when: '30 min', rep: 'Once', custom: '16:30' },
+      rems: [
+        { t: 'Drink water', sub: 'Every hour', rep: 'Every hour' },
+        { t: 'Stand-up meeting', sub: 'Every day at 09:30', rep: 'Every day' }
+      ],
+      due: null,
+      qc: { wifi: true, bt: true, mic: false, night: false, bright: 80 },
+      keys: { on: false, style: 'Thocky', level: 'Medium' },
+      gest: { on: false, vol: true, volFrom: 'Four fingers', bright: true, skip: true, kbd: false, tr: false, trDo: 'Show desktop', tl: false, tlKeep: 'Keep Ctrl+Alt+M too' },
+      chat: [
+        { me: true, t: 'Plan my next hour so I can finish the report' },
+        { me: false, t: "Here's a simple plan:\n1. 25 min: outline the remaining sections\n2. 5 min: stretch and refill your water\n3. 25 min: write the summary and add the charts\nStart a 25-minute focus timer from the island and go!" }
+      ]
+    };
+
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var mmss = function (s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    var clock = function (d) { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+    var hhmm = function (d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    var btn = function (act, icon, tip, cls, extra) { return '<button type="button" class="ib ' + (cls || '') + '" data-act="' + act + '" title="' + tip + '" aria-label="' + tip + '"' + (extra || '') + '>' + icon + '</button>'; };
+    var chip = function (act, val, label, on, cls) { return '<button type="button" class="chip ' + (on ? 'on ' : '') + (cls || '') + '" data-act="' + act + '" data-v="' + esc(val) + '">' + esc(label) + '</button>'; };
+    var toggle = function (act, on, label) { return '<button type="button" class="tg' + (on ? ' on' : '') + '" data-act="' + act + '" role="switch" aria-checked="' + on + '" aria-label="' + label + '"></button>'; };
+    var head = function (dot, title, o) {
+      o = o || {};
+      return '<div class="isl-head"><span class="dot" style="background:' + dot + '"></span><b>' + title + '</b>' +
+        (o.pro ? '<span class="pro">PRO</span>' : '') + (o.count != null ? '<span class="cnt">' + o.count + '</span>' : '') +
+        '<span class="sp"></span>' + (o.extra || '') + btn('home', I.close, 'Close (Esc)') + '</div>';
+    };
+    var vol = function () { return S.muted ? 0 : S.vol; };
+
+    // ---------- views ----------
+    var V = {};
+    V.compact = function () {
+      if (S.due) return '<div class="cp">' + '<span class="ico">' + I.bell + '</span><span class="cp-t">' + esc(S.due.t) + '</span>' +
+        '<button type="button" class="cp-btn" data-act="snooze">Snooze</button><button type="button" class="cp-btn" data-act="dueDone">Done</button></div>';
+      if (S.tm.run || S.tm.done) return '<div class="cp"><span class="ico">' + I.timer + '</span><span class="cp-t">' +
+        (S.tm.done ? 'Focus done' : 'Focus <span class="js-cpt" style="font-variant-numeric:tabular-nums">' + mmss(S.tm.left) + '</span>') + '</span><span class="eq' + (S.playing ? ' on' : '') + '"><i></i><i></i><i></i></span></div>';
+      var t = tracks[S.tr];
+      return '<div class="cp"><span class="cp-art">' + t.art + '</span><span class="cp-t">' + esc(t.t) + '</span><span class="eq' + (S.playing ? ' on' : '') + '"><i></i><i></i><i></i></span></div>';
+    };
+    V.music = function () {
+      var t = tracks[S.tr];
+      return '<div class="mv"><div class="mv-tint"></div><div class="row-icons">' +
+        btn('go', I.timer, 'Focus timer', '', ' data-v="timer"') + btn('go', I.note, 'Quick notes', '', ' data-v="notes"') +
+        btn('go', I.clip, 'Clipboard history', '', ' data-v="clip"') + btn('go', I.bell, 'Reminders (Pro)', '', ' data-v="remind"') +
+        '<span class="sep"></span>' + btn('go', I.gear, 'Quick controls', '', ' data-v="quick"') +
+        btn('keysToggle', I.keys, 'Keyboard sounds (Pro): click to turn on or off', S.keys.on ? 'on' : '') +
+        btn('gestToggle', I.pad, 'Touchpad gestures (Pro): click to turn on or off', S.gest.on ? 'on' : '') + '</div>' +
+        '<div class="mv-top"><div class="art">' + t.art + '</div><div class="meta"><span class="src">' + esc(t.s) + '</span><span class="ttl">' + esc(t.t) + '</span><span class="who">' + esc(t.a) + '</span></div></div>' +
+        '<div class="sl seek" data-sl="seek" title="Click or drag to skip"><i></i></div>' +
+        '<div class="mv-times"><span class="js-el"></span><span class="mv-vol">' + btn('mute', S.muted ? I.mute : I.vol, 'Mute', 'js-mute') +
+        '<span class="sl" data-sl="vol" title="Volume"><i></i></span></span><span class="r js-rem"></span></div>' +
+        '<div class="mv-ctl">' + btn('go', I.chat, 'AI chats (and Claude chat in the island)', '', ' data-v="ai"') +
+        '<span class="mid">' + btn('prev', I.prev, 'Previous') + btn('playPause', S.playing ? I.pause : I.play, 'Play / Pause', 'big js-pp') + btn('next', I.next, 'Next') + '</span>' +
+        btn('go', I.palette, 'Appearance (Pro)', '', ' data-v="look"') + '</div></div>';
+    };
+    V.timer = function () {
+      return '<div class="pv">' + head('#FF9F43', 'Focus') + '<div class="tm-big js-tm"></div><div class="tm-sub js-tmsub"></div><div class="tm-bar"><i class="js-tmbar"></i></div>' +
+        '<div class="tm-ctl">' + [5, 15, 25, 50].map(function (m) { return chip('tset', m, m, S.tm.dur === m * 60); }).join('') +
+        '<span class="sp"></span>' + btn('treset', I.reset, 'Reset') + chip('tplus', 5, '+5') + btn('tgo', S.tm.run ? I.pause : I.play, 'Start / Pause', 'big js-tgo') + '</div></div>';
+    };
+    V.notes = function () {
+      return '<div class="pv">' + head('#FF9F43', 'Notes', { count: S.notes.length }) +
+        '<textarea class="field" rows="1" data-in="note" placeholder="Jot something down… (Enter to save)" aria-label="New note"></textarea>' +
+        '<div class="list">' + (S.notes.length ? S.notes.map(function (n, i) {
+          return '<div class="item"><div class="tx"><div>' + esc(n.t) + '</div><small>' + n.at + '</small></div>' + btn('noteCopy', I.copy, 'Copy', '', ' data-i="' + i + '"') + btn('noteDel', I.trash, 'Delete', '', ' data-i="' + i + '"') + '</div>';
+        }).join('') : '<div class="empty">No notes yet. Type one above and press Enter.</div>') + '</div></div>';
+    };
+    V.clip = function () {
+      var f = S.clipF, list = S.clips.map(function (c, i) { c.i = i; return c; }).filter(function (c) {
+        return f === 'All' || (f === 'Pinned' && c.pin) || (f === 'Links' && c.k === 'link') || (f === 'Pictures' && c.k === 'pic');
+      });
+      var icon = { text: I.doc, link: I.link, pic: I.image, file: I.folder };
+      return '<div class="pv">' + head('#3B9BFF', 'Clipboard', { count: S.clips.length, extra: toggle('clipOn', S.clipOn, 'Save what you copy') + chip('clipClear', '', 'Clear') }) +
+        '<div class="chips">' + ['All', 'Pinned', 'Links', 'Pictures'].map(function (x) { return chip('clipF', x, x, f === x); }).join('') + '</div>' +
+        '<div class="list">' + (list.length ? list.map(function (c) {
+          var body = c.k === 'pic' ? '<div class="thumb">' + tracks[0].art + '</div><div>' + esc(c.v) + '</div>' : '<div style="white-space:nowrap">' + esc(c.v) + '</div>';
+          return '<div class="item click" data-act="clipCopy" data-i="' + c.i + '" title="Copy again"><span class="ico">' + icon[c.k] + '</span><div class="tx">' + body + '</div><small class="dimt">' + c.ago + '</small>' +
+            btn('clipPin', c.pin ? I.pinOn : I.pin, c.pin ? 'Unpin' : 'Pin', '', ' data-i="' + c.i + '"') + btn('clipDel', I.trash, 'Remove', '', ' data-i="' + c.i + '"') + '</div>';
+        }).join('') : '<div class="empty">' + (f === 'Pinned' ? 'Pin something to keep it here.' : 'Nothing here yet.') + '</div>') + '</div></div>';
+    };
+    V.remind = function () {
+      var r = S.rem;
+      return '<div class="pv">' + head('#FF9F43', 'Reminders', { pro: true }) +
+        '<input class="field" data-in="rem" placeholder="Remind me to…" aria-label="Remind me to" maxlength="80">' +
+        '<div class="chips" style="margin-top:8px">' + ['10 min', '30 min', '1 hour', '3 hours', 'Tomorrow 9 AM', 'Custom'].map(function (x) { return chip('remWhen', x, x, r.when === x); }).join('') + '</div>' +
+        (r.when === 'Custom' ? '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><input class="field" type="time" data-in="remTime" value="' + r.custom + '" style="width:auto;color-scheme:dark" aria-label="Time"><span class="dimt js-remat"></span></div>' : '') +
+        '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><div class="chips" style="flex:1">' + ['Once', 'Every hour', 'Every day'].map(function (x) { return chip('remRep', x, x, r.rep === x); }).join('') + '</div>' + chip('remAdd', '', 'Add', false, 'solid') + '</div>' +
+        '<div class="dimt" style="font-size:11.5px;margin-top:8px">In this preview, a new reminder comes up after 5 seconds so you can see it.</div>' +
+        '<div class="list">' + S.rems.map(function (x, i) {
+          return '<div class="item"><span class="ico" style="color:#FF9F43">' + (x.rep === 'Once' ? I.bell : I.repeat) + '</span><div class="tx"><div>' + esc(x.t) + '</div><small>' + esc(x.sub) + '</small></div>' + btn('remDel', I.trash, 'Delete', '', ' data-i="' + i + '"') + '</div>';
+        }).join('') + '</div></div>';
+    };
+    V.quick = function () {
+      var q = S.qc, tile = function (act, icon, label, on, tip) { return '<button type="button" class="tile' + (on ? ' on' : '') + '" data-act="' + act + '" title="' + (tip || label) + '">' + icon + '<span>' + label + '</span></button>'; };
+      return '<div class="pv">' + head('#4ADE80', 'Quick controls') +
+        '<div class="qc-sl"><button type="button" class="ib js-mute" data-act="mute" title="Mute" style="width:24px;height:24px">' + (S.muted ? I.mute : I.vol) + '</button><span class="sl thick" data-sl="vol" title="Volume"><i></i></span><span class="js-volp"></span></div>' +
+        '<div class="qc-sl"><span style="width:24px;display:grid;place-items:center;color:#fff">' + I.sun + '</span><span class="sl thick" data-sl="bright" title="Brightness"><i></i></span><span class="js-brp"></span></div>' +
+        '<div class="tiles">' + tile('qcWifi', I.wifi, 'Wi-Fi', q.wifi) + tile('qcBt', I.bt, 'Bluetooth', q.bt) +
+        tile('qcMic', q.mic ? I.micOff : I.mic, q.mic ? 'Mic muted' : 'Mute mic', q.mic, 'Mute the microphone in every app (Ctrl+Alt+M)') + tile('qcNight', I.moon, 'Night light', q.night) +
+        tile('go', I.keys, 'Key sounds', false, 'Keyboard sound settings (Pro)').replace('data-act="go"', 'data-act="go" data-v="keys"') +
+        tile('go', I.pad, 'Gestures', false, 'Touchpad gesture settings (Pro)').replace('data-act="go"', 'data-act="go" data-v="gest"') +
+        tile('go', I.palette, 'Appearance', false, 'Island colour and shape (Pro)').replace('data-act="go"', 'data-act="go" data-v="look"') +
+        tile('hide', I.hide, 'Hide 1 hour', false, 'Hide the island for 1 hour') + '</div></div>';
+    };
+    V.keys = function () {
+      var k = S.keys;
+      return '<div class="pv">' + head('#3B9BFF', 'Keyboard sounds', { pro: true }) +
+        '<div class="opt"><div class="opt-h"><span>' + I.keys + '</span><div class="tx"><b>Keyboard sounds</b><small>Every key you type makes a sound, in any app. Pick a style to hear it.</small></div>' + toggle('keysToggle', k.on, 'Keyboard sounds') + '</div>' +
+        '<div class="chips">' + ['Thocky', 'Clicky', 'Droplets', 'Shotgun'].map(function (x) { return chip('keyStyle', x, x, k.style === x); }).join('') + '</div>' +
+        '<div class="chips">' + ['Quiet', 'Medium', 'Loud'].map(function (x) { return chip('keyLevel', x, x, k.level === x); }).join('') + '</div></div>' +
+        '<input class="field" data-in="keytest" placeholder="' + (k.on ? 'Type here to hear it…' : 'Turn it on, then type here…') + '" aria-label="Try typing">' +
+        '<div class="dimt" style="font-size:11.5px;margin-top:8px">Turn your sound up a little. In the app it works in every window, not just here.</div></div>';
+    };
+    V.gest = function () {
+      var g = S.gest, row = function (key, icon, title, sub, chips) {
+        return '<div class="opt"><div class="opt-h"><span>' + icon + '</span><div class="tx"><b>' + title + '</b><small>' + sub + '</small></div>' + toggle('gest', g[key], title).replace('data-act="gest"', 'data-act="gest" data-v="' + key + '"') + '</div>' + (chips || '') + '</div>';
+      };
+      var ch = function (key, opts) { return '<div class="chips">' + opts.map(function (x) { return chip('gestOpt', key + '|' + x, x, g[key] === x); }).join('') + '</div>'; };
+      return '<div class="pv">' + head('#3B9BFF', 'Touchpad gestures', { pro: true, extra: toggle('gestToggle', g.on, 'Touchpad gestures') }) +
+        '<div class="dimt" style="font-size:11.5px;margin:-2px 2px 8px">' + (g.on ? 'On. In the app these work right on your touchpad.' : 'Off. Turn it on with the switch above.') + '</div>' +
+        row('vol', I.vol, 'Rotate four fingers → volume', 'Turn clockwise for louder, counter-clockwise for quieter', ch('volFrom', ['Four fingers', 'Right edge'])) +
+        row('bright', I.sun, 'Left edge, one finger → brightness', 'Start at the left edge of the touchpad and slide up or down') +
+        row('skip', I.skip, 'Bottom edge → skip through song', 'Slide right to go forward, left to go back') +
+        row('kbd', I.bulb, 'Top edge → keyboard light', 'For keyboards that support Windows Dynamic Lighting') +
+        row('tr', I.home, 'Double-tap top-right corner', 'Show the desktop; double-tap again to bring your windows back', ch('trDo', ['Show desktop', 'Lock PC'])) +
+        row('tl', I.mic, 'Double-tap top-left corner → mute mic', 'Mutes or unmutes the mic in every app. Ctrl+Alt+M works either way.', ch('tlKeep', ['Keep Ctrl+Alt+M too', 'Corner only'])) + '</div>';
+    };
+    V.look = function () {
+      var sw = [['black', 'Black', '#000'], ['graphite', 'Graphite', '#2A2A2F'], ['purple', 'Purple', '#2B1263'], ['glass', 'Glass', 'linear-gradient(135deg,#FFFFFF40,#20203099)']];
+      return '<div class="pv">' + head('#8B5CF6', 'Appearance', { pro: true }) +
+        '<div class="sec" style="margin-top:2px">Colour</div><div class="sw">' + sw.map(function (s) {
+          return '<div><button type="button" class="' + (S.theme === s[0] ? 'on' : '') + '" data-act="theme" data-v="' + s[0] + '" style="background:' + s[2] + '" aria-label="' + s[1] + '"></button>' + s[1] + '</div>';
+        }).join('') + '</div>' +
+        '<div class="sec">Shape</div><div class="shapes">' +
+        '<button type="button" class="' + (S.shape === 'island' ? 'on' : '') + '" data-act="shape" data-v="island"><div class="scr isl-i"><i></i></div>Floating island</button>' +
+        '<button type="button" class="' + (S.shape === 'notch' ? 'on' : '') + '" data-act="shape" data-v="notch"><div class="scr notch-i"><i></i></div>Notch</button></div>' +
+        '<div class="dimt" style="font-size:11.5px;margin-top:10px">With Black, the music view takes its colour from the album art.</div></div>';
+    };
+    V.ai = function () {
+      var pc = [['Claude · built-in chat', 'Chat right here in the island', '#D97757', 'C', 'chat'], ['ChatGPT', 'Open now · switch to it', '#10A37F', 'C', 'live'], ['Claude', 'Open now · switch to it', '#D97757', 'C', 'live'], ['Copilot', 'Installed · launch', '#7C5CFF', 'C', ''], ['Perplexity', 'Installed · launch', '#1FB8CD', 'P', '']];
+      var web = [['ChatGPT', 'https://chatgpt.com', '#10A37F'], ['Claude', 'https://claude.ai', '#D97757'], ['Gemini', 'https://gemini.google.com', '#4285F4'], ['Copilot', 'https://copilot.microsoft.com', '#7C5CFF'], ['Perplexity', 'https://www.perplexity.ai', '#1FB8CD'], ['DeepSeek', 'https://chat.deepseek.com', '#4D6BFE'], ['Grok', 'https://grok.com', '#999']];
+      return '<div class="pv">' + head('#8B5CF6', 'AI chats') + '<div class="sec" style="margin-top:0">On this PC</div>' +
+        pc.map(function (p) {
+          return '<button type="button" class="ai-row" data-act="' + (p[4] === 'chat' ? 'go' : 'aiApp') + '" data-v="' + (p[4] === 'chat' ? 'chat' : esc(p[0])) + '"><span class="lg" style="background:' + p[2] + '">' + p[3] + '</span><span class="tx">' + p[0] + '<small>' + p[1] + '</small></span>' + (p[4] === 'live' ? '<span class="live"></span>' : '') + '</button>';
+        }).join('') +
+        '<div class="sec">On the web</div><div class="chips webchips">' + web.map(function (w) { return '<a href="' + w[1] + '" target="_blank" rel="noopener"><i style="background:' + w[2] + '"></i>' + w[0] + '</a>'; }).join('') + '</div></div>';
+    };
+    V.chat = function () {
+      return '<div class="pv">' + head('#D97757', 'Claude', { extra: btn('chatNew', I.newchat, 'New conversation') }) +
+        '<div class="chat">' + S.chat.map(function (m) { return '<div class="msg ' + (m.me ? 'me' : 'ai') + '">' + esc(m.t) + '</div>'; }).join('') + '</div>' +
+        '<div class="chat-in"><input class="field" data-in="chat" placeholder="Ask Claude…" aria-label="Message" maxlength="200">' + btn('chatSend', I.send, 'Send (Enter)') + '</div></div>';
+    };
+
+    // ---------- sizing & rendering ----------
+    var widths = { compact: 250, due: 340, music: 400, timer: 400, notes: 420, clip: 420, remind: 420, quick: 420, keys: 420, gest: 440, look: 400, ai: 420, chat: 420 };
+    function size() {
+      var key = S.open ? S.view : (S.due ? 'due' : 'compact');
+      var w = Math.min(widths[key], stage.clientWidth - (S.open ? 20 : 40));
+      var maxH = stage.clientHeight - (S.shape === 'notch' ? 16 : 30);
+      inner.style.width = w + 'px';
+      inner.style.maxHeight = maxH + 'px';
+      isl.style.width = w + 'px';
+      isl.style.height = Math.min(inner.scrollHeight, maxH) + 'px';
+    }
+    function render(anim) {
+      isl.className = 'isl ' + S.theme + (S.shape === 'notch' ? ' notch' : '') + (S.open ? '' : ' compact');
+      isl.style.display = S.hidden ? 'none' : '';
+      isl.style.setProperty('--r', S.open ? '28px' : (S.shape === 'notch' ? '14px' : '20px'));
+      isl.setAttribute('role', S.open ? 'region' : 'button');
+      isl.setAttribute('aria-label', S.open ? 'Obsid island' : 'Obsid island. Press Enter to open it.');
+      inner.innerHTML = S.open ? V[S.view]() : V.compact();
+      if (anim) { inner.classList.remove('fade'); void inner.offsetWidth; inner.classList.add('fade'); }
+      update();
+      size();
+      chipBar.querySelectorAll('button').forEach(function (b) {
+        var v = b.getAttribute('data-go');
+        b.setAttribute('aria-pressed', S.open && (S.view === v || (v === 'ai' && S.view === 'chat')) ? 'true' : 'false');
+      });
+      var back = stage.querySelector('.try-back');
+      if (S.hidden && !back) {
+        back = document.createElement('button');
+        back.type = 'button'; back.className = 'btn btn-ghost try-back'; back.textContent = 'Island hidden for an hour · Bring it back';
+        back.style.cssText = 'font-size:14px;padding:10px 16px';
+        back.addEventListener('click', function () { S.hidden = false; back.remove(); render(true); });
+        stage.appendChild(back);
+      }
+    }
+    // live bits that change every second, updated in place so typing and focus aren't disturbed
+    function update() {
+      var t = tracks[S.tr], q = function (s) { return inner.querySelector(s); }, set = function (s, v) { var e = q(s); if (e) e.textContent = v; };
+      set('.js-el', mmss(S.pos)); set('.js-rem', '-' + mmss(t.d - S.pos)); set('.js-cpt', mmss(S.tm.left));
+      set('.js-volp', vol() + '%'); set('.js-brp', S.qc.bright + '%');
+      inner.querySelectorAll('[data-sl]').forEach(function (el) {
+        var k = el.getAttribute('data-sl'), r = k === 'seek' ? S.pos / t.d : k === 'vol' ? vol() / 100 : S.qc.bright / 100;
+        el.firstChild.style.width = (r * 100).toFixed(2) + '%';
+      });
+      inner.querySelectorAll('.js-mute').forEach(function (b) { b.innerHTML = S.muted || S.vol === 0 ? I.mute : I.vol; });
+      var tint = q('.mv-tint');
+      if (tint) tint.style.background = S.theme === 'black' ? 'radial-gradient(70% 80% at 50% 92%, ' + t.c[1] + 'E6 0, ' + t.c[1] + '55 45%, transparent 80%), ' + t.c[0] : 'transparent';
+      var tm = q('.js-tm');
+      if (tm) {
+        tm.textContent = mmss(S.tm.left);
+        var end = new Date(Date.now() + S.tm.left * 1000);
+        set('.js-tmsub', S.tm.done ? 'Done. Nice work!' : S.tm.run ? 'Focusing · ends at ' + clock(end) : S.tm.left < S.tm.dur ? 'Paused' : 'Pick a length and press play');
+        q('.js-tmbar').style.width = (100 * (1 - S.tm.left / S.tm.dur)).toFixed(1) + '%';
+      }
+      var at = q('.js-remat'); if (at) at.textContent = '→ ' + remDesc().sub;
+      stage.querySelector('.try-wall').style.filter = 'brightness(' + Math.min(1.12, 0.4 + 0.6 * S.qc.bright / 80).toFixed(3) + ')';
+      stage.querySelector('.try-night').classList.toggle('on', S.qc.night);
+    }
+
+    var toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+    }
+
+    // ---------- open / close ----------
+    var closeTimer;
+    function open(view, pin) {
+      clearTimeout(closeTimer);
+      stage.classList.add('used');
+      var changed = !S.open || S.view !== view;
+      S.open = true; S.view = view; S.pinned = !!pin;
+      if (changed) render(true);
+    }
+    function close() { S.open = false; S.pinned = false; S.view = 'music'; render(true); }
+
+    if (canHover) {
+      isl.addEventListener('mouseenter', function () { clearTimeout(closeTimer); if (!S.open && !S.due) open('music'); });
+      // the music view tucks itself away when the mouse leaves; the other panels stay until closed, as in the app
+      isl.addEventListener('mouseleave', function () {
+        if (drag) return;
+        if (S.open && S.view === 'music' && !S.pinned) closeTimer = setTimeout(function () { if (S.view === 'music' && !S.pinned) close(); }, 450);
+      });
+    }
+    stage.addEventListener('click', function (e) {
+      // the island re-renders on click, so check the path the click took, not where its target is now
+      var inside = e.composedPath ? e.composedPath().indexOf(isl) >= 0 : isl.contains(e.target);
+      if (!inside && S.open && !(e.target.closest && e.target.closest('.try-back'))) close();
+    });
+    chipBar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]'); if (!b) return;
+      if (S.hidden) { S.hidden = false; var bk = stage.querySelector('.try-back'); if (bk) bk.remove(); }
+      if (S.due) S.due = null;
+      open(b.getAttribute('data-go'));
+    });
+    isl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); if (S.open) { close(); isl.focus(); } return; }
+      if (!S.open && !S.due && (e.key === 'Enter' || e.key === ' ') && e.target === isl) { e.preventDefault(); open('music', true); }
+    });
+
+    // ---------- actions ----------
+    var A = {
+      go: function (v) { open(v); },
+      home: function () { close(); },
+      playPause: function () { S.playing = !S.playing; render(); },
+      prev: function () { if (S.pos > 3) S.pos = 0; else { S.tr = (S.tr + tracks.length - 1) % tracks.length; S.pos = 0; } render(); },
+      next: function () { S.tr = (S.tr + 1) % tracks.length; S.pos = 0; render(); },
+      mute: function () { if (S.vol === 0) { S.vol = 40; S.muted = false; } else S.muted = !S.muted; update(); },
+      keysToggle: function () {
+        S.keys.on = !S.keys.on; render();
+        if (S.view === 'music') { toast(S.keys.on ? 'Keyboard sounds on. Type in any box here to hear them.' : 'Keyboard sounds off'); keyClick(); }
+        else keyPreview();
+      },
+      gestToggle: function () { S.gest.on = !S.gest.on; render(); if (S.view === 'music') toast(S.gest.on ? 'Touchpad gestures on. In the app, they work on your touchpad.' : 'Touchpad gestures off'); },
+      tset: function (v) { S.tm.dur = S.tm.left = v * 60; S.tm.run = true; S.tm.done = false; render(); },
+      tplus: function () { S.tm.left += 300; if (S.tm.left > S.tm.dur) S.tm.dur = S.tm.left; S.tm.done = false; render(); },
+      treset: function () { S.tm.left = S.tm.dur; S.tm.run = false; S.tm.done = false; render(); },
+      tgo: function () { if (S.tm.done || S.tm.left <= 0) { S.tm.left = S.tm.dur; S.tm.done = false; } S.tm.run = !S.tm.run; render(); },
+      noteCopy: function (v, el) { copyText(S.notes[+el.getAttribute('data-i')].t); },
+      noteDel: function (v, el) { S.notes.splice(+el.getAttribute('data-i'), 1); render(); },
+      clipOn: function () { S.clipOn = !S.clipOn; render(); toast(S.clipOn ? 'Saving what you copy' : 'Paused: new copies won’t be saved'); },
+      clipClear: function () { S.clips = S.clips.filter(function (c) { return c.pin; }); render(); toast('Cleared everything except pinned items'); },
+      clipF: function (v) { S.clipF = v; render(); },
+      clipPin: function (v, el) { var c = S.clips[+el.getAttribute('data-i')]; c.pin = !c.pin; render(); },
+      clipDel: function (v, el) { S.clips.splice(+el.getAttribute('data-i'), 1); render(); },
+      clipCopy: function (v, el) { var c = S.clips[+el.getAttribute('data-i')]; if (c.k === 'pic') toast('Picture copied (in the app)'); else copyText(c.v); },
+      remWhen: function (v) { S.rem.when = v; render(); },
+      remRep: function (v) { S.rem.rep = v; render(); },
+      remAdd: function () {
+        var inp = inner.querySelector('[data-in="rem"]'), txt = inp.value.trim();
+        if (!txt) { inp.focus(); toast('Type what to remember first'); return; }
+        var r = remDesc(); r.t = txt; S.rems.unshift(r); render();
+        setTimeout(function () { if (S.rems.indexOf(r) >= 0) due(r); }, 5000);
+      },
+      remDel: function (v, el) { S.rems.splice(+el.getAttribute('data-i'), 1); render(); },
+      snooze: function () { var r = S.due; S.due = null; render(true); toast('Snoozed for 10 minutes (5 seconds here)'); setTimeout(function () { due(r); }, 5000); },
+      dueDone: function () { var r = S.due; S.due = null; if (r.rep === 'Once') { var i = S.rems.indexOf(r); if (i >= 0) S.rems.splice(i, 1); } render(true); },
+      qcWifi: function () { S.qc.wifi = !S.qc.wifi; render(); },
+      qcBt: function () { S.qc.bt = !S.qc.bt; render(); },
+      qcMic: function () { S.qc.mic = !S.qc.mic; render(); toast(S.qc.mic ? 'Microphone muted in every app' : 'Microphone on'); },
+      qcNight: function () { S.qc.night = !S.qc.night; render(); },
+      hide: function () { S.hidden = true; S.open = false; S.pinned = false; render(); },
+      keyStyle: function (v) { S.keys.style = v; render(); keyPreview(); },
+      keyLevel: function (v) { S.keys.level = v; render(); keyPreview(); },
+      gest: function (v) { S.gest[v] = !S.gest[v]; render(); },
+      gestOpt: function (v) { var p = v.split('|'); S.gest[p[0]] = p[1]; render(); },
+      theme: function (v) { S.theme = v; render(); },
+      shape: function (v) { S.shape = v; render(); },
+      aiApp: function (v) { toast('In the app, this switches to ' + v); },
+      chatNew: function () { S.chat = []; render(); },
+      chatSend: function () {
+        var inp = inner.querySelector('[data-in="chat"]'), txt = inp.value.trim(); if (!txt) return;
+        S.chat.push({ me: true, t: txt });
+        S.chat.push({ me: false, t: "This is just a preview, so I can't answer here. In the app, Claude replies right in the island, using your own Anthropic API key." });
+        render(); var n = inner.querySelector('[data-in="chat"]'); if (n) n.focus();
+        inner.scrollTop = inner.scrollHeight;
+      }
+    };
+    // Like the app: buttons, sliders and fields just do their job. Only a click on the island itself pins
+    // the music view open, and a second click there unpins it and tucks it away.
+    isl.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-act]');
+      if (el) {
+        e.preventDefault();
+        var f = A[el.getAttribute('data-act')]; if (f) f(el.getAttribute('data-v'), el);
+        return;
+      }
+      if (e.target.closest('input, textarea, a, button, [data-sl]')) return;
+      if (!S.open) { if (!S.due) open('music', true); }
+      else if (S.view === 'music') { S.pinned = !S.pinned; if (!S.pinned) close(); }
+    });
+
+    function remDesc() {
+      var now = new Date(), w = S.rem.when, d = new Date(now), rep = S.rem.rep;
+      var add = { '10 min': 10, '30 min': 30, '1 hour': 60, '3 hours': 180 }[w];
+      if (add) d = new Date(now.getTime() + add * 60000);
+      else if (w === 'Tomorrow 9 AM') { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); }
+      else { var p = (S.rem.custom || '16:30').split(':'); d.setHours(+p[0], +p[1], 0, 0); if (d <= now) d.setDate(d.getDate() + 1); }
+      var day = d.toDateString() === now.toDateString() ? 'Today ' : 'Tomorrow ';
+      var sub = rep === 'Once' ? day + hhmm(d) : rep === 'Every hour' ? 'Every hour · next ' + hhmm(d) : 'Every day at ' + hhmm(d);
+      return { sub: sub, rep: rep };
+    }
+    function due(r) { if (!r || S.hidden) return; S.due = r; S.open = false; S.pinned = false; render(true); chime(); }
+
+    function copyText(t) {
+      var ok = function () { toast('Copied'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { toast('Copied (in the app)'); });
+      else toast('Copied (in the app)');
+    }
+
+    // inputs: notes save on Enter, chat sends on Enter, keyboard sounds play on every key
+    inner.addEventListener('keydown', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-in'); if (!k) return;
+      if (S.keys.on && !e.repeat && !held[e.code]) { held[e.code] = keyKind(e); keyPlay(held[e.code], true); }
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      if (k === 'note') {
+        e.preventDefault(); var v = e.target.value.trim(); if (!v) return;
+        S.notes.unshift({ t: v, at: hhmm(new Date()) }); render();
+        var n = inner.querySelector('[data-in="note"]'); if (n) n.focus();
+      } else if (k === 'chat') { e.preventDefault(); A.chatSend(); }
+      else if (k === 'rem') { e.preventDefault(); A.remAdd(); }
+    });
+    // key releases make their own softer click, like the app
+    var held = {};
+    document.addEventListener('keyup', function (e) {
+      var kind = held[e.code]; if (!kind) return;
+      delete held[e.code];
+      if (S.keys.on) keyPlay(kind, false);
+    });
+    window.addEventListener('blur', function () { held = {}; });
+    inner.addEventListener('input', function (e) {
+      if (e.target.getAttribute('data-in') === 'remTime') { S.rem.custom = e.target.value || '16:30'; update(); }
+      if (e.target.tagName === 'TEXTAREA') size();
+    });
+
+    // sliders: seek, volume, brightness (click or drag)
+    var drag = null;
+    function slide(e) {
+      var r = drag.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), k = drag.getAttribute('data-sl');
+      if (k === 'seek') S.pos = Math.round(x * tracks[S.tr].d);
+      else if (k === 'vol') { S.vol = Math.round(x * 100); S.muted = false; }
+      else S.qc.bright = Math.max(5, Math.round(x * 100));
+      update();
+    }
+    inner.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest('[data-sl]'); if (!el) return;
+      drag = el; el.setPointerCapture(e.pointerId); slide(e);
+    });
+    inner.addEventListener('pointermove', function (e) { if (drag) slide(e); });
+    inner.addEventListener('pointerup', function () { drag = null; });
+    inner.addEventListener('pointercancel', function () { drag = null; });
+
+    // the clock: song progress, focus countdown
+    setInterval(function () {
+      if (S.playing) { S.pos++; if (S.pos >= tracks[S.tr].d) { S.tr = (S.tr + 1) % tracks.length; S.pos = 0; if (S.open && S.view === 'music' || !S.open) render(); } }
+      if (S.tm.run) {
+        S.tm.left--;
+        if (S.tm.left <= 0) { S.tm.left = 0; S.tm.run = false; S.tm.done = true; chime(); render(); toast('Focus session done. Nice work!'); }
+      }
+      update();
+    }, 1000);
+    window.addEventListener('resize', size);
+
+    // ---------- sounds ----------
+    var ac;
+    function ctx() {
+      if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    }
+    function tone(a, out, t, f0, f1, dur, gain, type) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+    }
+    // Keyboard sounds use the app's own recordings (CC0, from Freesound) and the same recipe as the app:
+    // base pitch, low-pass, random pitch spread, lower pitch for wide keys and the space bar, and key-up clicks.
+    var KS = {
+      Thocky:   { f: 'thocky',   down: 9,  up: 9,  rate: 0.8, lp: 3200, jit: 0.02, wide: 0.88, space: 0.76, gain: 0.6 },
+      Clicky:   { f: 'clicky',   down: 18, up: 15, rate: 1,   lp: 0,    jit: 0.02, wide: 0.88, space: 0.76, gain: 0.5 },
+      Droplets: { f: 'droplets', down: 9,  up: 0,  rate: 1,   lp: 0,    jit: 0.12, wide: 0.88, space: 0.78, gain: 0.55 },
+      Shotgun:  { f: 'shotgun',  down: 4,  up: 0,  rate: 1,   lp: 0,    jit: 0.04, wide: 0.9,  space: 0.85, gain: 0.45 }
+    };
+    var LEVEL = { Quiet: 0.25, Medium: 0.5, Loud: 0.9 };
+    var banks = {}, lastDown = {}, master, limiter;
+    function loadBank(style) {
+      if (banks[style]) return banks[style].p;
+      var a = ctx(), r = KS[style], b = { downs: [], ups: [] };
+      var get = function (name) {
+        return fetch('media/keys/' + r.f + '/' + name + '.wav').then(function (res) { return res.arrayBuffer(); })
+          .then(function (buf) { return new Promise(function (ok, no) { a.decodeAudioData(buf, ok, no); }); });
+      };
+      var list = [], i, n = function (x) { return String(x).padStart(2, '0'); };
+      for (i = 1; i <= r.down; i++) list.push(get(n(i) + '-down').then(function (x) { b.downs.push(x); }));
+      for (i = 1; i <= r.up; i++) list.push(get(n(i) + '-up').then(function (x) { b.ups.push(x); }));
+      b.p = Promise.all(list).then(function () { b.ready = true; return b; }, function () { b.ready = b.downs.length > 0; return b; });
+      banks[style] = b;
+      return b.p;
+    }
+    function keyPlay(kind, press) {
+      var a = ctx(); if (!a) return;
+      var style = S.keys.style, r = KS[style], b = banks[style];
+      if (!b) { loadBank(style); return; }
+      if (!b.ready) return;
+      var pool = press ? b.downs : b.ups; if (!pool.length) return;
+      var i = Math.floor(Math.random() * pool.length);
+      if (press && pool.length > 1) { i = Math.floor(Math.random() * (pool.length - 1)); if (i >= (lastDown[style] == null ? -1 : lastDown[style])) i++; lastDown[style] = i; }
+      var rate = r.rate * (kind === 'wide' ? r.wide : kind === 'space' ? r.space : 1) * (1 + (Math.random() * 2 - 1) * r.jit);
+      var g = r.gain * (0.85 + Math.random() * 0.15);
+      if (kind === 'wide') g *= 1.1; if (kind === 'space') g *= 1.15; if (!press) g *= 0.7;
+      if (!master) {
+        // master volume, then a gentle limiter so fast typing never clips (the app does the same)
+        master = a.createGain(); limiter = a.createDynamicsCompressor();
+        limiter.threshold.value = -2; limiter.knee.value = 6; limiter.ratio.value = 12; limiter.attack.value = 0.001; limiter.release.value = 0.08;
+        master.connect(limiter); limiter.connect(a.destination);
+      }
+      master.gain.value = LEVEL[S.keys.level];
+      var src = a.createBufferSource(), gn = a.createGain(), node = src;
+      src.buffer = pool[i]; src.playbackRate.value = rate; gn.gain.value = g;
+      if (r.lp) {
+        // the app runs two one-pole low-passes (12 dB/octave); a gentle biquad matches it closely
+        var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = r.lp; lp.Q.value = 0.5;
+        src.connect(lp); node = lp;
+      }
+      node.connect(gn); gn.connect(master); src.start();
+    }
+    function keyKind(e) {
+      if (e.key === ' ') return 'space';
+      return /^(Enter|Backspace|Tab|CapsLock|Shift)$/.test(e.key) ? 'wide' : 'normal';
+    }
+    // the same "hello world⏎" burst the app plays when you pick a style or volume
+    var previewRun = 0;
+    function keyPreview() {
+      if (!S.keys.on || !ctx()) return;
+      var run = ++previewRun, shotgun = S.keys.style === 'Shotgun';
+      var keys = shotgun ? ['normal', 'space'] : ['normal', 'normal', 'normal', 'normal', 'normal', 'space', 'normal', 'normal', 'normal', 'normal', 'normal', 'wide'];
+      loadBank(S.keys.style).then(function () {
+        var k = 0;
+        (function step() {
+          if (run !== previewRun || k >= keys.length) return;
+          var kind = keys[k++];
+          keyPlay(kind, true);
+          setTimeout(function () {
+            if (run !== previewRun) return;
+            keyPlay(kind, false);
+            setTimeout(step, shotgun ? 1000 : 40 + Math.random() * 70 + (kind === 'space' ? 60 : 0));
+          }, 45 + Math.random() * 30);
+        })();
+      });
+    }
+    function keyClick() { if (S.keys.on && ctx()) loadBank(S.keys.style).then(function () { keyPlay('normal', true); }); }
+    function chime() {
+      var a = ctx(); if (!a) return;
+      var out = a.createGain(), t = a.currentTime; out.gain.value = 0.25; out.connect(a.destination);
+      tone(a, out, t, 880, 880, 0.6, 0.5); tone(a, out, t + 0.18, 1318.5, 1318.5, 0.9, 0.45);
+    }
+
+    render();
   })();
 </script>
 </body>
